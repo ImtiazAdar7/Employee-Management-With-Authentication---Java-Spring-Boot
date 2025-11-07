@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Find Employee By Email</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2575fc;
+            margin-bottom: 30px;
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2575fc;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #6a11cb;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .back-btn {
+            background: #6c757d;
+            padding: 12px 25px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .back-btn:hover {
+            background: #495057;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Find Employee By Email</h1>
+    <form id="findForm">
+        <input type="email" id="email" placeholder="Enter employee email" required>
+        <button type="submit">Find</button> <button class="back-btn" onclick="location.href='/home'">Back</button>
+
+    </form>
+    <p id="result"></p>
+</div>
+
+<script>
+    document.getElementById('findForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = document.getElementById("email").value.trim();
+        const response = await fetch('/employee-by-email', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ email: email })
+        });
+        const result = document.getElementById('result');
+        if(response.ok){
+            const data = await response.json();
+            result.innerHTML = `<span style="color:green;">Employee Found: ${data.name} (${data.email})</span>`;
+        } else {
+            const errorData = await response.json();
+            result.innerHTML = `<span style="color:red;">${errorData.message || "Employee not found!"}</span>`;
+        }
+    });
+</script>
+</body>
+</html>

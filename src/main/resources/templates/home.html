@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Home Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: #333;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #2575fc;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #2575fc;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            margin: 10px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: #6a11cb;
+        }
+        #employees {
+            margin-top: 20px;
+            text-align: left;
+        }
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Welcome to Employee Management</h1>
+    <button onclick="location.href='/register'">Registration</button>
+    <button onclick="location.href='/login'">Login</button>
+    <button onclick="location.href='/find-by-email'">Find Employee By Email</button>
+    <button id="listBtn">Employee List</button>
+    <button onclick="goProfile()">Profile</button>
+
+    <div id="employees"></div>
+</div>
+
+<script>
+    document.getElementById("listBtn").addEventListener("click", async () => {
+        const res = await fetch("/employee-list");
+        const container = document.getElementById("employees");
+
+        if (res.ok) {
+            const data = await res.json();
+            container.innerHTML = "<h3>Employees:</h3><ul>" +
+                data.map(e => `<li>${e.name} (${e.email})</li>`).join("") +
+                "</ul>";
+        } else {
+            container.innerHTML = "<span style='color:red;'>Failed to load employees.</span>";
+        }
+    });
+
+    function goProfile() {
+        const token = localStorage.getItem('jwt');
+        if (!token) {
+            alert('Please log in first!');
+            location.href = '/login';
+        } else {
+            location.href = '/profile';
+        }
+    }
+</script>
+</body>
+</html>

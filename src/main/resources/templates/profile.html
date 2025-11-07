@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Profile</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #2575fc;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #2575fc;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: #6a11cb;
+        }
+        p {
+            font-size: 16px;
+        }
+        .back-btn {
+            background: #6c757d;
+            padding: 12px 25px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .back-btn:hover {
+            background: #495057;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Profile Page</h1>
+    <p id="userEmail">Welcome!</p>
+    <button class="back-btn" onclick="location.href='/home'">Back</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+    //----------------------------------------------------------------------
+    // I can simply delete this part if I do not want to use OAuth
+    // First, check if token exists in query param (from OAuth login)
+    const urlParams = new URLSearchParams(window.location.search);
+    const queryToken = urlParams.get('token');
+
+    if(queryToken) {
+        localStorage.setItem('jwt', queryToken);
+        // Clean the URL
+        window.history.replaceState({}, document.title, "/profile");
+    }
+    //--------------------------------------------------------------------
+    const token = localStorage.getItem('jwt');
+
+    if (!token) {
+        alert('You must log in first!');
+        location.href = '/login';
+    } else {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        document.getElementById('userEmail').innerText = `Logged in as: ${payload.sub}`;
+    }
+
+    function logout() {
+        localStorage.removeItem('jwt');
+        alert('Logged out successfully');
+        location.href = '/home';
+    }
+</script>
+</body>
+</html>
